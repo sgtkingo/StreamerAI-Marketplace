@@ -16,7 +16,7 @@ For example, the website opens the following path on the chosen origin.
 
 The repository ID identifies this catalog. Each individual entry carries its own official or community publisher designation. The server independently verifies the catalog and package. A link cannot supply an artifact URL, a trust key or owner approval.
 
-The current application includes several services in its distribution. **Configure** opens their existing settings. Local folders and data, Cloud Sync and TMDB are classified as official. Webshare and Hellspy are community services. These informational entries live in [bundled.json](catalog/bundled.json) and stay outside the signed download list. AI agents remain in the application.
+The current application includes several services in its distribution. **Configure** opens the selected card on the home server, for example `/admin?tab=services&bundle=webshare`. The household owner can configure the service or restore the local version if it was removed. Cloud Sync goes directly to Cloud settings. Local folders and data, Cloud Sync and TMDB are classified as official. Webshare and Hellspy are community services. These informational entries live in [bundled.json](catalog/bundled.json) and stay outside the signed download list. AI agents remain in the application.
 
 ## Preview locally
 

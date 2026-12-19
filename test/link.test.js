@@ -27,6 +27,18 @@ test("the public catalog opens a pinned service in the household owner's adminis
   );
 });
 
+test("shipped services open their local card without requesting a download", () => {
+  const server = "https://household.local";
+  for (const id of ["webshare", "hellspy", "local-files", "tmdb"]) {
+    assert.equal(
+      installationLink(server, null, id),
+      server + "/admin?tab=services&bundle=" + id,
+    );
+  }
+  for (const id of ["", "webshare&action=install", "../tmdb", null])
+    assert.throws(() => installationLink(server, null, id));
+});
+
 test("the address must be an HTTP(S) origin without credentials or state", () => {
   for (const address of [
     "",

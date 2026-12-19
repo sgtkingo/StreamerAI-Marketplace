@@ -14,6 +14,8 @@ export function serverOrigin(input) {
   return url.origin;
 }
 
+const serviceId = /^[a-z][a-z0-9-]{0,79}$/;
+
 export function installationLink(input, plugin, bundledId) {
   const target = new URL("/admin", serverOrigin(input));
   target.searchParams.set(
@@ -24,7 +26,7 @@ export function installationLink(input, plugin, bundledId) {
     if (
       typeof plugin.id !== "string" ||
       typeof plugin.version !== "string" ||
-      !/^[a-z][a-z0-9-]{0,79}$/.test(plugin.id) ||
+      !serviceId.test(plugin.id) ||
       !/^(?:0|[1-9]\d{0,8})(?:\.(?:0|[1-9]\d{0,8})){2}$/.test(plugin.version)
     ) {
       throw new Error("Invalid service ID or version.");
@@ -32,6 +34,11 @@ export function installationLink(input, plugin, bundledId) {
     target.searchParams.set("plugin", plugin.id);
     target.searchParams.set("version", plugin.version);
     target.searchParams.set("repo", "official");
+  } else if (bundledId !== undefined && bundledId !== "cloudflare-sync") {
+    if (typeof bundledId !== "string" || !serviceId.test(bundledId))
+      throw new Error("Invalid bundled service ID.");
+    // The local server supplies the exact version from its own distribution.
+    target.searchParams.set("bundle", bundledId);
   }
   return target.href;
 }
