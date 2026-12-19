@@ -18,6 +18,10 @@ test("the public catalog opens a pinned service in the household owner's adminis
     "https://[::1]:8008/admin?tab=services",
   );
   assert.equal(
+    installationLink("https://[::1]:8008", null, "cloudflare-sync"),
+    "https://[::1]:8008/admin?tab=cloud",
+  );
+  assert.equal(
     serverOrigin("https://my.example.org:443/"),
     "https://my.example.org",
   );

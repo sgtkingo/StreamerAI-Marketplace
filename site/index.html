@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#09090b" />
+    <meta
+      name="description"
+      content="Browse official and community services for your StreamerAI home cinema."
+    />
+    <title>Marketplace · StreamerAI</title>
+    <link rel="icon" href="./assets/icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./market.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#services">Skip to services</a>
+    <header>
+      <a
+        class="brand"
+        href="https://sgtkingo.github.io/StreamerAI/"
+        aria-label="StreamerAI home"
+        ><span>STREAMER</span>AI</a
+      >
+      <a
+        class="guide"
+        href="https://github.com/sgtkingo/StreamerAI-Marketplace#publish-a-service"
+        >Developer guide ↗</a
+      >
+      <button id="manage-server" type="button" aria-haspopup="dialog">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="13" rx="2" />
+          <path d="M12 17v3M8 20h8" />
+        </svg>
+        <span>Set server</span>
+      </button>
+    </header>
+    <main>
+      <section class="intro">
+        <h1>Marketplace</h1>
+        <p>
+          Find services for your home cinema from StreamerAI and the community.
+        </p>
+      </section>
+      <section id="services" aria-label="Find services">
+        <div class="filters">
+          <label class="search">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" />
+            </svg>
+            <input
+              id="search"
+              aria-label="Search services"
+              type="search"
+              placeholder="Search services…"
+              maxlength="120"
+              spellcheck="false"
+            />
+          </label>
+          <select id="publisher" aria-label="Publisher">
+            <option value="">All publishers</option>
+            <option value="official">Official</option>
+            <option value="community">Community</option>
+          </select>
+        </div>
+        <div class="categories" role="group" aria-label="Categories">
+          <button type="button" data-category="" aria-pressed="true">
+            All services
+          </button>
+          <button type="button" data-category="media" aria-pressed="false">
+            Stream sources
+          </button>
+          <button type="button" data-category="metadata" aria-pressed="false">
+            Movie databases
+          </button>
+          <button type="button" data-category="subtitle" aria-pressed="false">
+            Subtitles
+          </button>
+          <button type="button" data-category="sync" aria-pressed="false">
+            Sync
+          </button>
+          <span id="count" aria-live="polite"></span>
+        </div>
+        <noscript
+          >Turn on JavaScript to filter services or open your home
+          server.</noscript
+        >
+        <div class="grid"><!--CARDS--></div>
+        <div id="empty" hidden>
+          <h2>No matching services</h2>
+          <button type="button" id="reset">Clear filters</button>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>StreamerAI Marketplace</span>
+      <a href="https://github.com/sgtkingo/StreamerAI-Marketplace"
+        >Contribute on GitHub ↗</a
+      >
+    </footer>
+    <dialog aria-labelledby="dialog-title">
+      <form method="dialog">
+        <button id="close" type="button" aria-label="Close">×</button>
+        <h2 id="dialog-title">Your StreamerAI server</h2>
+        <p id="details"></p>
+        <p id="access" hidden></p>
+        <label for="server">Server address</label>
+        <input
+          id="server"
+          type="url"
+          required
+          autocomplete="off"
+          placeholder="http://localhost:8080"
+          spellcheck="false"
+          autofocus
+        />
+        <p id="error" role="alert"></p>
+        <label class="save"
+          ><input id="remember" type="checkbox" /> Remember on this
+          device</label
+        >
+        <p id="privacy">The address stays in this browser.</p>
+        <p id="approval">
+          The household owner reviews and confirms changes in StreamerAI.
+        </p>
+        <div class="actions">
+          <button type="button" id="forget">Forget server</button>
+          <button class="primary" type="submit">
+            Continue to StreamerAI ↗
+          </button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

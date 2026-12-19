@@ -1,0 +1,118 @@
+import {
+  cpSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import bundled from "../catalog/bundled.json" with { type: "json" };
+import { verifyCatalog } from "../vendor/sdk.mjs";
+import { collect, payload, REPO, ROOT, signedCatalog } from "./catalog.js";
+
+const categories = {
+  metadata: "Movie database",
+  media: "Stream source",
+  subtitle: "Subtitles",
+  sync: "Sync",
+};
+
+function escape(text) {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function card({
+  id,
+  name,
+  author,
+  publisher,
+  description,
+  category,
+  version,
+  permissions,
+}) {
+  const icon = !version ? id : category === "subtitle" ? "subtitle" : "generic";
+  const badge = publisher === "official" ? "Official" : "Community";
+  const access = permissions?.origins.length
+    ? "Requests access to " + permissions.origins[0]
+    : "Works offline without network access.";
+  const url = version
+    ? `https://github.com/${REPO}/blob/main/plugins/${publisher}/${id}.streamer.json`
+    : "https://github.com/sgtkingo/StreamerAI";
+  return `<article data-id="${id}" data-category="${category}" data-publisher="${publisher}"
+    data-version="${version ?? ""}" data-access="${version ? escape(access) : ""}">
+    <div class="top">
+      <img width="48" height="48" alt="" src="./assets/${icon}.svg" />
+      <div>
+        <h2>${escape(name)}</h2>
+        <div class="byline"><span>${badge}</span> · ${escape(author)}</div>
+      </div>
+    </div>
+    <p>${escape(description)}</p>
+    <div class="row">
+      <div>
+        <small>${categories[category]}</small>
+        <a href="${url}" aria-label="View ${escape(name)} on GitHub">${version ? "v" + version : "Included"} ↗</a>
+      </div>
+      <button type="button" aria-haspopup="dialog" aria-label="${version ? "Install" : "Configure"} ${escape(name)}"
+        class="${version ? "primary" : "configure"}">${version ? "Install" : "Configure"}
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="${version ? "M12 5v14M5 12h14" : "M5 12h14m-6-6 6 6-6 6"}"/></svg>
+      </button>
+    </div>
+  </article>`;
+}
+
+export function render(plugins) {
+  const services = [
+    ...plugins.map(({ manifest, publisher }) => ({ ...manifest, publisher })),
+    ...bundled,
+  ];
+  return readFileSync(join(ROOT, "site/index.html"), "utf8").replace(
+    "<!--CARDS-->",
+    () => services.map(card).join("\n"),
+  );
+}
+
+export function build({ release = false, env = process.env } = {}) {
+  const bytes = payload(collect());
+  const envelope = release
+    ? signedCatalog(
+        bytes,
+        env.MARKETPLACE_SIGNING_KEY,
+        env.MARKETPLACE_PUBLIC_KEY,
+      )
+    : null;
+  const { plugins } = envelope
+    ? verifyCatalog(envelope, env.MARKETPLACE_PUBLIC_KEY)
+    : JSON.parse(bytes);
+  const out = join(ROOT, "dist");
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out);
+  for (const asset of [
+    "assets",
+    "style.css",
+    "market.js",
+    "link.js",
+    "_headers",
+  ])
+    cpSync(join(ROOT, "site", asset), join(out, asset), { recursive: true });
+  writeFileSync(join(out, "index.html"), render(plugins));
+  if (envelope) {
+    mkdirSync(join(out, "v1"));
+    writeFileSync(join(out, "v1/catalog.json"), JSON.stringify(envelope));
+  }
+}
+
+if (import.meta.main) {
+  const release = process.argv.includes("--release");
+  build({ release });
+  console.log(
+    release
+      ? "Signed marketplace ready."
+      : "Preview ready in dist/ (catalog signing disabled).",
+  );
+}

@@ -14,9 +14,12 @@ export function serverOrigin(input) {
   return url.origin;
 }
 
-export function installationLink(input, plugin) {
+export function installationLink(input, plugin, bundledId) {
   const target = new URL("/admin", serverOrigin(input));
-  target.searchParams.set("tab", "services");
+  target.searchParams.set(
+    "tab",
+    !plugin && bundledId === "cloudflare-sync" ? "cloud" : "services",
+  );
   if (plugin) {
     if (
       typeof plugin.id !== "string" ||
