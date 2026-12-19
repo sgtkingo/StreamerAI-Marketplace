@@ -1,6 +1,7 @@
 .wrangler/
 node_modules/
 dist/
+community-dist/
 release/
 coverage/
 *.pem

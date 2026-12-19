@@ -109,6 +109,7 @@ test("reviewed packages retain exact byte hashes and the directory controls the 
   pkg.manifest.id = "builtin";
   submit("official", pkg);
   assert.throws(() => collect(root), /reserved ID: builtin/);
+  pkg.manifest.id = "different";
   submit("official", pkg, "a");
   assert.throws(() => collect(root), /Mismatched/);
 });

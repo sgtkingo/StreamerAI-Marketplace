@@ -10,6 +10,7 @@
   "scripts": {
     "build": "node scripts/build.js",
     "dev": "npm run build && wrangler dev --local",
+    "export:community": "node scripts/export-community.js",
     "check:worker": "wrangler deploy --dry-run",
     "validate": "node scripts/catalog.js",
     "test": "node --test"

@@ -33,6 +33,8 @@ npm run dev
 
 The preview writes a static site into `dist/`. The signed `v1/catalog.json` endpoint is generated only for a release build. Loading the preview alone cannot authorize installations.
 
+To try a community package on a real household server before the official release, [export a signed custom repository](docs/COMMUNITY.md) and add its URL and public signing key in Services.
+
 ## Publish a service
 
 Start with the [StreamerAI CLI](https://github.com/sgtkingo/StreamerAI/tree/main/packages/cli) from a checkout of the main project with its workspace dependencies installed. Run this PowerShell example from the root of your service project and adjust both paths.
