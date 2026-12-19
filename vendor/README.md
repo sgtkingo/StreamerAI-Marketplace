@@ -4,4 +4,4 @@
 
 Until the SDK is publicly distributed, update this copy only from a reviewed StreamerAI revision. Diff it against its source and rerun `npm test` and `npm run validate` before merging. Replace the snapshot with the pinned package once the registry release is available.
 
-The SHA-256 digest of the LF-normalized source is `5c1ee12033bd8c5858578f4deb54c3ccfa45d2a9409bd4a2e62ef581009750ca`.
+This snapshot comes from StreamerAI commit `cc565403d86d5eb50d8fd0884424e27e40da938b`. The SHA-256 digest of the LF-normalized source is `0d9f6160d465baa84b1317f7217552bcee418d16b574fb8888699d590ffa2e41`.

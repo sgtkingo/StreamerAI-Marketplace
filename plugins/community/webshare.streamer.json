@@ -1,0 +1,24 @@
+{
+  "manifest": {
+    "schemaVersion": 1,
+    "sdkVersion": 1,
+    "id": "webshare",
+    "name": "Webshare",
+    "author": "StreamerAI community",
+    "version": "1.0.0",
+    "category": "media",
+    "description": "Search and play videos available through your Webshare account.",
+    "permissions": {
+      "origins": [
+        "https://webshare.cz"
+      ]
+    }
+  },
+  "adapter": {
+    "type": "media-service",
+    "protocol": "webshare-v1",
+    "searchLimit": 100,
+    "downloads": true,
+    "siblingSubtitles": true
+  }
+}

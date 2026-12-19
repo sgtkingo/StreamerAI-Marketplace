@@ -6,7 +6,9 @@ import { join } from "node:path";
 import test from "node:test";
 import {
   collect,
+  packageAsset,
   payload,
+  ROOT,
   signedCatalog,
   readPackage,
 } from "../scripts/catalog.js";
@@ -53,7 +55,7 @@ test("HTTP adapters need one matching HTTPS origin on a public DNS name", () => 
   pkg.manifest.category = "metadata";
   assert.deepEqual(readPackage(encode(pkg)), pkg.manifest);
   pkg.manifest.category = "media";
-  assert.throws(() => readPackage(encode(pkg)), /External media/);
+  assert.throws(() => readPackage(encode(pkg)), /media/);
   pkg.manifest.category = "subtitle";
   pkg.manifest.permissions.origins = ["https://other.example.org"];
   assert.throws(() => readPackage(encode(pkg)), /permission/);
@@ -70,6 +72,59 @@ test("HTTP adapters need one matching HTTPS origin on a public DNS name", () => 
     pkg.adapter.endpoint = bad;
     pkg.manifest.permissions.origins = [new URL(bad).origin];
     assert.throws(() => readPackage(encode(pkg)));
+  }
+});
+
+test("the main catalog distributes each media protocol as a separate community release", () => {
+  const { assets } = collect();
+  for (const [id, name, origin, searchLimit, supported] of [
+    ["webshare", "Webshare", "https://webshare.cz", 100, true],
+    ["hellspy", "Hellspy", "https://api.hellspy.to", 64, false],
+  ]) {
+    const asset = assets.find(({ entry }) => entry.manifest.id === id);
+    assert.ok(asset);
+    const { entry, bytes, filename, tag } = asset;
+    const { manifest, adapter } = JSON.parse(bytes);
+    assert.equal(entry.publisher, "community");
+    assert.equal(manifest.category, "media");
+    assert.equal(manifest.name, name);
+    assert.deepEqual(manifest.permissions.origins, [origin]);
+    assert.deepEqual(entry.manifest, manifest);
+    assert.equal(filename, id + "-" + manifest.version + ".streamer.json");
+    assert.equal(tag, id + "-v" + manifest.version);
+    assert.equal(entry.artifact.bytes, bytes.length);
+    assert.equal(
+      entry.artifact.sha256,
+      createHash("sha256").update(bytes).digest("hex"),
+    );
+    assert.deepEqual(adapter, {
+      type: "media-service",
+      protocol: id + "-v1",
+      searchLimit,
+      downloads: supported,
+      siblingSubtitles: supported,
+    });
+    const path = join(ROOT, "plugins", "community", id + ".streamer.json");
+    assert.throws(() => packageAsset(path, "official"), /community publisher/);
+    for (const change of [
+      { downloads: !supported },
+      { siblingSubtitles: !supported },
+      { protocol: "other-v1" },
+      { searchLimit: 101 },
+      { endpoint: origin + "/api" },
+      { script: "run.js" },
+    ])
+      assert.throws(() =>
+        readPackage(encode({ manifest, adapter: { ...adapter, ...change } })),
+      );
+    assert.throws(() =>
+      readPackage(
+        encode({
+          manifest,
+          adapter: { type: "http-json", endpoint: origin + "/api" },
+        }),
+      ),
+    );
   }
 });
 
