@@ -28,13 +28,7 @@
         href="https://github.com/sgtkingo/StreamerAI-Marketplace#publish-a-service"
         >Developer guide ↗</a
       >
-      <button id="manage-server" type="button" aria-haspopup="dialog">
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <rect x="3" y="4" width="18" height="13" rx="2" />
-          <path d="M12 17v3M8 20h8" />
-        </svg>
-        <span>Set server</span>
-      </button>
+      <span id="status" role="status" hidden></span>
     </header>
     <main>
       <section class="intro">
@@ -100,38 +94,62 @@
         >Contribute on GitHub ↗</a
       >
     </footer>
-    <dialog aria-labelledby="dialog-title">
-      <form method="dialog">
-        <button id="close" type="button" aria-label="Close">×</button>
-        <h2 id="dialog-title">Your StreamerAI server</h2>
-        <p id="details"></p>
-        <p id="access" hidden></p>
-        <label for="server">Server address</label>
-        <input
-          id="server"
-          type="url"
-          required
-          autocomplete="off"
-          placeholder="http://localhost:8080"
-          spellcheck="false"
-          autofocus
-        />
-        <p id="error" role="alert"></p>
-        <label class="save"
-          ><input id="remember" type="checkbox" /> Remember on this
-          device</label
-        >
-        <p id="privacy">The address stays in this browser.</p>
-        <p id="approval">
-          The household owner reviews and confirms changes in StreamerAI.
-        </p>
-        <div class="actions">
-          <button type="button" id="forget">Forget server</button>
-          <button class="primary" type="submit">
-            Continue to StreamerAI ↗
-          </button>
+    <dialog aria-labelledby="dialog-title" aria-describedby="details access">
+      <button id="close" type="button" aria-label="Close">×</button>
+      <div class="top">
+        <img id="mark" width="48" height="48" alt="" />
+        <div>
+          <h2 id="dialog-title"></h2>
+          <p id="details"></p>
         </div>
-      </form>
+      </div>
+      <p id="access" hidden></p>
+      <p id="lost" role="status" hidden>
+        The original tab didn't respond. Choose another way to continue.
+      </p>
+      <div class="actions">
+        <a
+          id="local"
+          class="primary"
+          target="_blank"
+          rel="noopener noreferrer"
+          autofocus
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="13" rx="2" />
+            <path d="M12 17v3M8 20h8" />
+          </svg>
+          Open on this computer
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="m6 18 12-12M6 6h12v12" />
+          </svg>
+        </a>
+        <button id="copy" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <rect x="8" y="8" width="13" height="13" rx="2" />
+            <path
+              d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"
+            />
+          </svg>
+          <span aria-live="polite">Copy installation link</span>
+        </button>
+        <textarea
+          id="manual"
+          aria-label="Installation link"
+          rows="3"
+          readonly
+          hidden
+        ></textarea>
+      </div>
+      <p>
+        On another device? In StreamerAI, go to
+        <strong>Services → Marketplace → Open installation link</strong> and
+        paste the link.
+      </p>
+      <p class="hint">
+        Next time, choose <strong>Open public marketplace</strong> in StreamerAI
+        to send your selection straight back.
+      </p>
     </dialog>
   </body>
 </html>

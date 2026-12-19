@@ -1,4 +1,4 @@
-import { installationLink, serverOrigin } from "./link.js";
+import { connectToOpener, installationPath } from "./link.js";
 
 const select = (query) => document.querySelector(query);
 const cards = [...document.querySelectorAll("article")];
@@ -37,89 +37,71 @@ select("#reset").onclick = () => {
 };
 filter();
 
-const storageKey = "streamer.marketplace.origin";
 const dialog = select("dialog");
-const server = select("#server");
-const remember = select("#remember");
-const manage = select("#manage-server");
-let origin = "";
-let persisted = false;
-let selected;
-
-try {
-  const previous = localStorage.getItem(storageKey);
-  if (previous) {
-    origin = serverOrigin(previous);
-    persisted = true;
+const manual = select("#manual");
+const copy = select("#copy");
+const status = select("#status");
+const states = {
+  linked: "StreamerAI tab linked",
+  waiting: "Returning to StreamerAI…",
+  accepted: "Continue in your StreamerAI tab",
+  offline: "",
+};
+const sendSelection = connectToOpener(window, (state) => {
+  status.hidden = !states[state];
+  status.textContent = states[state];
+  for (const card of cards) {
+    const button = card.querySelector("button");
+    button.disabled = state === "waiting";
+    if (state === "linked") button.removeAttribute("aria-haspopup");
+    else button.setAttribute("aria-haspopup", "dialog");
   }
-} catch {
-  // Storage is optional, including in private browsing.
-}
+});
 
-function updateServerButton() {
-  manage.querySelector("span").textContent = origin
-    ? "Edit server"
-    : "Set server";
-}
-updateServerButton();
-
-function show(card) {
-  selected = card?.dataset;
-  const service = selected?.version ? selected : null;
-  select("#dialog-title").textContent =
-    card?.querySelector("h2").textContent ?? "Your StreamerAI server";
-  select("#details").textContent = card
-    ? card.querySelector(".byline").textContent +
-      " · " +
-      (service ? "v" + service.version : "Included with StreamerAI")
-    : "Enter the address you use to open StreamerAI at home.";
-  select("#access").hidden = !service;
-  select("#access").textContent = card?.dataset.access ?? "";
-  select("#approval").hidden = !card;
-  select("dialog .primary").textContent = card
-    ? "Continue to StreamerAI ↗"
-    : "Use this server";
-  select("#forget").hidden = !origin;
-  select("#error").textContent = "";
-  server.value = origin;
-  remember.checked = persisted;
+function showOptions(card, lost = false) {
+  const { access, version } = card.dataset;
+  const path = installationPath(card.dataset);
+  select("#dialog-title").textContent = card.querySelector("h2").textContent;
+  select("#mark").src = card.querySelector("img").src;
+  select("#details").textContent =
+    card.querySelector(".byline").textContent +
+    " · " +
+    (version ? "v" + version : "Included");
+  select("#access").hidden = !access;
+  select("#access").textContent = access;
+  select("#lost").hidden = !lost;
+  select("#local").href = "http://localhost:8080" + path;
+  manual.value = path;
+  manual.hidden = true;
+  copy.querySelector("span").textContent = "Copy installation link";
   dialog.showModal();
 }
 
-manage.onclick = () => show();
-for (const card of cards)
-  card.querySelector("button").onclick = () => show(card);
-select("#close").onclick = () => dialog.close();
-function save(value) {
-  origin = value;
-  try {
-    if (value && remember.checked) localStorage.setItem(storageKey, value);
-    else localStorage.removeItem(storageKey);
-    persisted = Boolean(value && remember.checked);
-  } catch {
-    persisted = false;
-  }
-  updateServerButton();
+for (const card of cards) {
+  card.querySelector("button").onclick = () => {
+    if (!sendSelection(card.dataset, () => showOptions(card, true))) {
+      showOptions(card);
+    }
+  };
 }
-select("#forget").onclick = () => {
-  save("");
-  dialog.close();
-};
-select("form").onsubmit = (event) => {
-  event.preventDefault();
-  let address;
+select("#close").onclick = () => dialog.close();
+
+copy.onclick = async () => {
+  const path = manual.value;
+  let copied = false;
   try {
-    address = serverOrigin(server.value);
+    await navigator.clipboard.writeText(path);
+    copied = true;
   } catch {
-    select("#error").textContent =
-      "Enter an HTTP or HTTPS address without a path, password or query.";
-    server.focus();
-    return;
+    // HTTP previews and restricted browsers can block clipboard access.
   }
-  const target = selected
-    ? installationLink(address, selected.version ? selected : null, selected.id)
-    : null;
-  save(address);
-  dialog.close();
-  if (target) window.location.assign(target);
+  if (!dialog.open || path !== manual.value) return;
+  copy.querySelector("span").textContent = copied
+    ? "Link copied"
+    : "Select and copy the link below";
+  manual.hidden = copied;
+  if (!copied) {
+    manual.focus();
+    manual.select();
+  }
 };
