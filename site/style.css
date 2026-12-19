@@ -16,6 +16,7 @@
 body,
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
@@ -234,6 +235,35 @@ select {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
+.grid:has(> article:not([hidden])) + #network-storage {
+  margin-top: 40px;
+}
+#storage-title {
+  font-size: 24px;
+}
+#network-storage > p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+  margin-block: 8px 20px;
+}
+@media (min-width: 641px) {
+  #network-storage .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1150px) {
+  #network-storage .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #network-storage article {
+    padding: 20px;
+  }
+  #network-storage .row button {
+    min-width: 0;
+    padding-inline: 12px;
+  }
+}
 article {
   display: flex;
   flex-direction: column;
@@ -250,7 +280,8 @@ article {
 .top img {
   flex: none;
 }
-h2 {
+h2,
+h3 {
   font-size: 19px;
   line-height: 1.25;
   font-weight: 650;

@@ -5,6 +5,7 @@ const cards = [...document.querySelectorAll("article")];
 const categories = [...document.querySelectorAll(".categories button")];
 const search = select("#search");
 const publisher = select("#publisher");
+const storage = select("#network-storage");
 
 function filter() {
   const query = search.value.trim().toLowerCase();
@@ -13,13 +14,16 @@ function filter() {
   for (const card of cards) {
     card.hidden =
       (publisher.value && publisher.value !== card.dataset.publisher) ||
-      (category && category !== card.dataset.category) ||
+      (category &&
+        category !== card.dataset.category &&
+        category !== card.dataset.group) ||
       !card.textContent.toLowerCase().includes(query);
     if (!card.hidden) count++;
   }
   select("#count").textContent =
     count === 1 ? "1 service" : count + " services";
   select("#empty").hidden = count !== 0;
+  storage.hidden = !storage.querySelector("article:not([hidden])");
 }
 
 for (const category of categories) {
@@ -59,14 +63,15 @@ const sendSelection = connectToOpener(window, (state) => {
 });
 
 function showOptions(card, lost = false) {
-  const { access, version } = card.dataset;
+  const { access } = card.dataset;
   const path = installationPath(card.dataset);
-  select("#dialog-title").textContent = card.querySelector("h2").textContent;
+  select("#dialog-title").textContent =
+    card.querySelector("h2, h3").textContent;
   select("#mark").src = card.querySelector("img").src;
   select("#details").textContent =
     card.querySelector(".byline").textContent +
     " · " +
-    (version ? "v" + version : "Included");
+    card.querySelector(".release").textContent;
   select("#access").hidden = !access;
   select("#access").textContent = access;
   select("#lost").hidden = !lost;

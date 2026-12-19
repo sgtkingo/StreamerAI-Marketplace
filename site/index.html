@@ -66,6 +66,13 @@
           <button type="button" data-category="media" aria-pressed="false">
             Stream sources
           </button>
+          <button
+            type="button"
+            data-category="network-storage"
+            aria-pressed="false"
+          >
+            Network storage
+          </button>
           <button type="button" data-category="metadata" aria-pressed="false">
             Movie databases
           </button>
@@ -82,6 +89,14 @@
           server.</noscript
         >
         <div class="grid"><!--CARDS--></div>
+        <section id="network-storage" aria-labelledby="storage-title">
+          <h2 id="storage-title">Network storage</h2>
+          <p>
+            Your StreamerAI server provides these optional services. Connect
+            your storage after installation.
+          </p>
+          <div class="grid"><!--STORAGE--></div>
+        </section>
         <div id="empty" hidden>
           <h2>No matching services</h2>
           <button type="button" id="reset">Clear filters</button>

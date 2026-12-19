@@ -1,6 +1,16 @@
 # StreamerAI Marketplace
 
-Browse official and community services on one page. The household owner reviews the requested version and permissions in [StreamerAI](https://github.com/sgtkingo/StreamerAI) before installation. The public website runs on **Cloudflare Workers Static Assets**. Packages are versioned files in **GitHub Releases**. Neither an account database nor an API server is required for the catalog.
+**[Open the public Marketplace](https://marketplace.streamer-ai.workers.dev/)**
+
+Browse official and community services together. Each listing shows who publishes it. Choose **Install** or **Configure** to continue in [StreamerAI](https://github.com/sgtkingo/StreamerAI). The household owner reviews the version and permissions before approving an installation.
+
+## Where the Marketplace runs
+
+| What you need | Where to find it |
+| --- | --- |
+| Public website | [marketplace.streamer-ai.workers.dev](https://marketplace.streamer-ai.workers.dev/) runs on Cloudflare Workers Static Assets. In the Cloudflare dashboard, open **Workers & Pages → marketplace**. |
+| Signed catalog for StreamerAI | The Cloudflare Worker reads the [published branch](https://github.com/sgtkingo/StreamerAI-Marketplace/tree/published), checks the signature and expiry, and serves [catalog.json](https://marketplace.streamer-ai.workers.dev/v1/catalog.json). |
+| Downloadable packages | [GitHub Releases](https://github.com/sgtkingo/StreamerAI-Marketplace/releases) hosts the versioned files that StreamerAI downloads during installation. |
 
 ## Open a service in StreamerAI
 
@@ -21,7 +31,20 @@ The repository ID identifies this catalog. Each individual entry carries its own
 
 Webshare and Hellspy are community packages in the signed catalog. The household server provides their supported protocols. Sign in only inside StreamerAI.
 
-Local folders and data, Cloud Sync and TMDB ship with StreamerAI. **Configure** opens the selected card, such as `/admin?tab=services&bundle=local-files`. Cloud Sync opens Cloud settings directly. These informational entries live in [bundled.json](catalog/bundled.json) and stay outside the signed download list. AI agents remain in the application.
+### Services supplied by your server
+
+Local folders and data, Cloud Sync and TMDB come preinstalled. **Configure** opens the selected card, such as `/admin?tab=services&bundle=local-files`. Cloud Sync opens Cloud settings directly.
+
+Under **Network storage** or **Stream sources**, choose **Install** for the protocol your storage supports. The link opens the owner's review screen. Enter storage addresses and credentials only in StreamerAI.
+
+| Optional official service | Choose it for                                                                                 | Installation link                 |
+| ------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------- |
+| FTP                       | A trusted network where unencrypted passwords and file transfers are acceptable               | `/admin?tab=services&bundle=ftp`  |
+| FTPS                      | An FTP server with explicit TLS                                                               | `/admin?tab=services&bundle=ftps` |
+| SFTP                      | Enter the verified SSH public host key (type and base64 value) supplied by the administrator. | `/admin?tab=services&bundle=sftp` |
+| NAS                       | A shared folder accessible over SMB                                                           | `/admin?tab=services&bundle=nas`  |
+
+Both preinstalled and optional services in [bundled.json](catalog/bundled.json) use the version supplied by the household server. They stay outside the signed download list. The catalog reserves their IDs so packages cannot replace them. AI agents remain in the application.
 
 ## Preview locally
 
@@ -77,6 +100,10 @@ The subtitle search expects the movie title **StreamerAI Caption Check**, year *
 
 ## Maintain the catalog
 
-See the [delivery plan](docs/PLAN.md) and [publication guide](docs/OPERATIONS.md). The deployment workflow is disabled until explicitly enabled by the repository owner.
+The [Publish marketplace workflow](.github/workflows/publish.yml) publishes packages to GitHub Releases and updates the signed catalog after verifying the downloads. It deploys the website to Cloudflare only when a dedicated Cloudflare API token is configured.
 
-The eclipse artwork, application icon and bundled service marks come from the [StreamerAI repository](https://github.com/sgtkingo/StreamerAI). The project uses the [Apache License 2.0](LICENSE).
+**A successful catalog update can leave the website unchanged.** If the live catalog lists a new service but the website still shows the old card, check the Cloudflare deployment step. Follow the [publication guide](docs/OPERATIONS.md) to deploy the reviewed site manually with Wrangler when needed.
+
+See the [delivery plan](docs/PLAN.md) for project milestones.
+
+The eclipse artwork, application icon and most bundled service marks come from the [StreamerAI repository](https://github.com/sgtkingo/StreamerAI). The SFTP icon is original to this catalog. The project uses the [Apache License 2.0](LICENSE).

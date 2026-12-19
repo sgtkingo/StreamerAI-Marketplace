@@ -23,6 +23,20 @@ test("the test clip captions can be installed without granting network access", 
   assert.match(JSON.parse(example).adapter.tracks[0].content, /Červená/);
 });
 
+test("downloads cannot replace optional storage bundles", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "streamer-storage-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const pkg = JSON.parse(example);
+  for (const id of ["ftp", "ftps", "sftp", "nas"]) {
+    const path = join(root, id + ".streamer.json");
+    pkg.manifest.id = id;
+    writeFileSync(path, encode(pkg));
+    for (const publisher of ["community", "official"]) {
+      assert.throws(() => packageAsset(path, publisher), /reserved ID/);
+    }
+  }
+});
+
 test("unknown code, malformed data and mismatched permissions fail validation", () => {
   for (const edit of [
     (p) => (p.postInstall = "do something"),
