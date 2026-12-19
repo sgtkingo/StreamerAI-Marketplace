@@ -1,0 +1,10 @@
+.wrangler/
+node_modules/
+dist/
+release/
+coverage/
+*.pem
+*.key
+.env*
+.dev.vars*
+*.log
