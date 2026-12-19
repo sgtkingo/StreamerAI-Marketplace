@@ -17,8 +17,8 @@ test("download links select an exact catalog version and cannot add actions", ()
   }
 });
 
-test("included services use the local release and cloud settings", () => {
-  for (const id of ["local-files", "tmdb"]) {
+test("preinstalled and optional bundles use the local release and cloud settings", () => {
+  for (const id of ["local-files", "tmdb", "ftp", "ftps", "sftp", "nas"]) {
     assert.equal(
       installationPath({ id, version: "" }),
       "/admin?tab=services&bundle=" + id,

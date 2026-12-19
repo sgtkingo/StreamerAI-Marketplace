@@ -22,5 +22,49 @@
     "category": "metadata",
     "publisher": "official",
     "author": "StreamerAI"
+  },
+  {
+    "id": "ftp",
+    "name": "FTP",
+    "description": "Use FTP on a trusted network. It sends passwords and files without encryption.",
+    "setup": "Use FTP only on a trusted network. If available, choose FTPS or SFTP for encryption.",
+    "category": "media",
+    "group": "network-storage",
+    "optional": true,
+    "publisher": "official",
+    "author": "StreamerAI"
+  },
+  {
+    "id": "ftps",
+    "name": "FTPS",
+    "description": "Stream files over FTP with explicit TLS to protect your password and media in transit.",
+    "setup": "Choose this service if your FTP server supports explicit TLS. Enter connection details in StreamerAI.",
+    "category": "media",
+    "group": "network-storage",
+    "optional": true,
+    "publisher": "official",
+    "author": "StreamerAI"
+  },
+  {
+    "id": "sftp",
+    "name": "SFTP",
+    "description": "Stream files over SSH. Verify the server’s host key fingerprint before you connect.",
+    "setup": "Verify the SSH host key fingerprint with your server administrator before you confirm it in StreamerAI.",
+    "category": "media",
+    "group": "network-storage",
+    "optional": true,
+    "publisher": "official",
+    "author": "StreamerAI"
+  },
+  {
+    "id": "nas",
+    "name": "NAS",
+    "description": "Play movies and series from an SMB share on your network storage or home computer.",
+    "setup": "Enter the SMB share details in StreamerAI and choose the folder that contains your media.",
+    "category": "media",
+    "group": "network-storage",
+    "optional": true,
+    "publisher": "official",
+    "author": "StreamerAI"
   }
 ]
