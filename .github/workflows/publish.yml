@@ -45,8 +45,32 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MARKETPLACE_PUBLIC_KEY: ${{ vars.MARKETPLACE_PUBLIC_KEY }}
         run: node scripts/publish.js
-      - name: Deploy reviewed static assets
+      - name: Update the signed catalog after verifying all downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          remote="https://github.com/$GITHUB_REPOSITORY.git"
+          work="$(mktemp -d)"
+          git init -q -b published "$work"
+          git -C "$work" remote add origin "$remote"
+          if [[ -n "$(git ls-remote --heads "$remote" refs/heads/published)" ]]; then
+            git -C "$work" fetch --depth=1 origin refs/heads/published
+            git -C "$work" update-ref refs/heads/published FETCH_HEAD
+          fi
+          cp dist/v1/catalog.json "$work/catalog.json"
+          git -C "$work" add -- catalog.json
+          git -C "$work" -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Publish catalog from $GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          git -C "$work" push origin HEAD:refs/heads/published
+      - name: Deploy reviewed static assets when a dedicated token is configured
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: node_modules/.bin/wrangler deploy
+        run: |
+          if [[ -n "$CLOUDFLARE_API_TOKEN" ]]; then
+            node_modules/.bin/wrangler deploy
+          else
+            echo "::notice::Signed feed updated. Deploy changes to the storefront separately with Wrangler."
+          fi

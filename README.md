@@ -31,7 +31,7 @@ npm run check:worker
 npm run dev
 ```
 
-The preview writes a static site into `dist/`. The signed `v1/catalog.json` endpoint is generated only for a release build. Loading the preview alone cannot authorize installations.
+The preview writes a static site into `dist/`. The Worker reads the signed feed from the generated `published` branch and verifies it before serving `/v1/catalog.json`. Local preview packages stay unpublished. Only a protected release can update the feed.
 
 To try a community package on a real household server before the official release, [export a signed custom repository](docs/COMMUNITY.md) and add its URL and public signing key in Services.
 
