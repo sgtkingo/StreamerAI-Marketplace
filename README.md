@@ -27,12 +27,12 @@ Local folders and data, Cloud Sync and TMDB come preinstalled. **Configure** ope
 
 Under **Network storage** or **Stream sources**, choose **Install** for the protocol your storage supports. The link opens the owner's review screen. Enter storage addresses and credentials only in StreamerAI.
 
-| Optional official service | Choose it for                                                                                    | Installation link                 |
-| ------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------- |
-| FTP                       | A trusted network where unencrypted passwords and file transfers are acceptable                  | `/admin?tab=services&bundle=ftp`  |
-| FTPS                      | An FTP server with explicit TLS                                                                  | `/admin?tab=services&bundle=ftps` |
-| SFTP                      | File access over SSH. Compare the host key fingerprint with a trusted copy before confirming it. | `/admin?tab=services&bundle=sftp` |
-| NAS                       | A shared folder accessible over SMB                                                              | `/admin?tab=services&bundle=nas`  |
+| Optional official service | Choose it for                                                                                 | Installation link                 |
+| ------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------- |
+| FTP                       | A trusted network where unencrypted passwords and file transfers are acceptable               | `/admin?tab=services&bundle=ftp`  |
+| FTPS                      | An FTP server with explicit TLS                                                               | `/admin?tab=services&bundle=ftps` |
+| SFTP                      | Enter the verified SSH public host key (type and base64 value) supplied by the administrator. | `/admin?tab=services&bundle=sftp` |
+| NAS                       | A shared folder accessible over SMB                                                           | `/admin?tab=services&bundle=nas`  |
 
 Both preinstalled and optional services in [bundled.json](catalog/bundled.json) use the version supplied by the household server. They stay outside the signed download list. The catalog reserves their IDs so packages cannot replace them. AI agents remain in the application.
 

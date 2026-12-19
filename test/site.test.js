@@ -8,7 +8,7 @@ import { installationPath } from "../site/link.js";
 const storage = {
   ftp: /without encryption/,
   ftps: /explicit TLS/,
-  sftp: /SSH host key fingerprint/,
+  sftp: /SSH public host key.*key type and base64 value/,
   nas: /SMB share/,
 };
 

@@ -48,8 +48,8 @@
   {
     "id": "sftp",
     "name": "SFTP",
-    "description": "Stream files over SSH. Verify the server’s host key fingerprint before you connect.",
-    "setup": "Verify the SSH host key fingerprint with your server administrator before you confirm it in StreamerAI.",
+    "description": "Stream videos over SSH with a verified public host key.",
+    "setup": "Ask the administrator for the server’s SSH public host key. Paste the key type and base64 value in StreamerAI.",
     "category": "media",
     "group": "network-storage",
     "optional": true,
