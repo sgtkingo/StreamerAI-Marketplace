@@ -4,10 +4,17 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "engines": { "node": ">=24.7" },
+  "engines": {
+    "node": ">=24.7"
+  },
   "scripts": {
     "build": "node scripts/build.js",
+    "dev": "npm run build && wrangler dev --local",
+    "check:worker": "wrangler deploy --dry-run",
     "validate": "node scripts/catalog.js",
     "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "4.158.0"
   }
 }

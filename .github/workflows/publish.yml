@@ -1,0 +1,52 @@
+name: Publish marketplace
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 4 * * 2"
+
+permissions:
+  contents: read
+concurrency:
+  group: publish-marketplace
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'sgtkingo/StreamerAI-Marketplace' &&
+      github.ref == 'refs/heads/main' &&
+      vars.MARKETPLACE_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: marketplace
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.2
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: npm test
+      - name: Sign and independently verify the generated catalog
+        env:
+          MARKETPLACE_SIGNING_KEY: ${{ secrets.MARKETPLACE_SIGNING_KEY }}
+          MARKETPLACE_PUBLIC_KEY: ${{ vars.MARKETPLACE_PUBLIC_KEY }}
+        run: node scripts/build.js --release
+      - run: npm run check:worker
+      - name: Publish new GitHub release assets and verify every package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MARKETPLACE_PUBLIC_KEY: ${{ vars.MARKETPLACE_PUBLIC_KEY }}
+        run: node scripts/publish.js
+      - name: Deploy reviewed static assets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: node_modules/.bin/wrangler deploy

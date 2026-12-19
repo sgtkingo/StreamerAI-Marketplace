@@ -30,9 +30,12 @@ const reserved = [
 
 export function readPackage(bytes) {
   if (bytes.length > MAX_PACKAGE_BYTES) throw new Error("Invalid package size");
-  return parsePackage(
+  const { manifest } = parsePackage(
     JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)),
-  ).manifest;
+  );
+  if (manifest.category === "media")
+    throw new Error("External media requires a future streaming channel.");
+  return manifest;
 }
 
 export function collect(root = ROOT) {

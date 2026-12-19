@@ -1,12 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash, generateKeyPairSync, verify } from "node:crypto";
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -17,15 +11,14 @@ import {
   readPackage,
 } from "../scripts/catalog.js";
 import { MAX_PACKAGE_BYTES, verifyCatalog } from "../vendor/sdk.mjs";
+import { sample } from "../fixtures/sample.js";
 
-const example = readFileSync(
-  new URL("../plugins/official/caption-check.streamer.json", import.meta.url),
-);
+const example = sample.bytes;
 const encode = (value) => Buffer.from(JSON.stringify(value));
 
 test("the test clip captions can be installed without granting network access", () => {
   assert.deepEqual(readPackage(example).permissions, { origins: [] });
-  assert.match(JSON.parse(example).adapter.tracks[1].content, /Červená/);
+  assert.match(JSON.parse(example).adapter.tracks[0].content, /Červená/);
 });
 
 test("unknown code, malformed data and mismatched permissions fail validation", () => {
@@ -57,6 +50,11 @@ test("HTTP adapters need one matching HTTPS origin on a public DNS name", () => 
   pkg.adapter = { type: "http-json", endpoint };
   pkg.manifest.permissions.origins = ["https://api.example.org"];
   assert.deepEqual(readPackage(encode(pkg)), pkg.manifest);
+  pkg.manifest.category = "metadata";
+  assert.deepEqual(readPackage(encode(pkg)), pkg.manifest);
+  pkg.manifest.category = "media";
+  assert.throws(() => readPackage(encode(pkg)), /External media/);
+  pkg.manifest.category = "subtitle";
   pkg.manifest.permissions.origins = ["https://other.example.org"];
   assert.throws(() => readPackage(encode(pkg)), /permission/);
   for (const bad of [
@@ -82,6 +80,7 @@ test("reviewed packages retain exact byte hashes and the directory controls the 
     mkdirSync(join(root, d), { recursive: true });
   const revocations = join(root, "catalog", "revoked.json");
   writeFileSync(revocations, "[]");
+  assert.deepEqual(JSON.parse(payload(collect(root))).plugins, []);
   const submit = (publisher, pkg, id = pkg.manifest.id) =>
     writeFileSync(
       join(root, "plugins", publisher, `${id}.streamer.json`),
