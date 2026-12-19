@@ -11,15 +11,21 @@ test("the public catalog contains every package and distinguishes built-ins from
     (html.match(/class="primary">Install/g) ?? []).length,
     plugins.length,
   );
-  for (const id of ["webshare", "hellspy"]) {
-    assert.match(
-      html,
-      new RegExp(
-        `data-id="${id}"[^>]+data-publisher="community"[^>]+data-version=""`,
-      ),
-    );
+  for (const { manifest, publisher } of plugins.filter(
+    ({ manifest }) => manifest.category === "media",
+  )) {
+    assert.equal(publisher, "community");
+    const start = html.indexOf(`data-id="${manifest.id}"`);
+    const card = html.slice(start, html.indexOf("</article>", start));
+    assert.ok(card.includes(`data-version="${manifest.version}"`));
+    assert.ok(card.includes(`src="./assets/${manifest.id}.svg"`));
+    assert.ok(card.includes(manifest.permissions.origins[0]));
+    assert.match(card, /connect your account in StreamerAI/);
+    assert.match(card, /data-publisher="community"/);
+    assert.doesNotMatch(card, /Community<\/span> · StreamerAI community/);
+    assert.match(card, /aria-label="Install /);
   }
-  for (const id of ["local-files", "cloudflare-sync"]) {
+  for (const id of ["local-files", "cloudflare-sync", "tmdb"]) {
     assert.match(
       html,
       new RegExp(
@@ -59,4 +65,26 @@ test("community labels, descriptions and names are always rendered as text", () 
   ]);
   assert.doesNotMatch(html, /" onclick=|<img src=anything|<script>alert/);
   assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;\$&amp;/);
+});
+
+test("direct visitors have a local action and a relative-link fallback without address collection", () => {
+  const html = render([]);
+  assert.doesNotMatch(
+    html,
+    /Set server|Server address|Remember on this|type="url"|id="server"/i,
+  );
+  assert.match(html, /Open on this computer/);
+  assert.match(html, /Copy installation link/);
+  assert.match(html, /Open installation link/);
+  assert.match(html, /Open public marketplace/);
+  assert.match(html, /rel="noopener noreferrer"/);
+  const script = readFileSync(
+    new URL("../site/market.js", import.meta.url),
+    "utf8",
+  );
+  assert.doesNotMatch(
+    script,
+    /localStorage|sessionStorage|document\.cookie|fetch\(|location\.(assign|replace|search)/,
+  );
+  assert.match(script, /http:\/\/localhost:8080/);
 });
