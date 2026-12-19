@@ -1,0 +1,24 @@
+{
+  "manifest": {
+    "schemaVersion": 1,
+    "sdkVersion": 1,
+    "id": "hellspy",
+    "name": "Hellspy",
+    "author": "StreamerAI community",
+    "version": "1.0.0",
+    "category": "media",
+    "description": "Connect your Hellspy account to find playable videos for movies and episodes.",
+    "permissions": {
+      "origins": [
+        "https://api.hellspy.to"
+      ]
+    }
+  },
+  "adapter": {
+    "type": "media-service",
+    "protocol": "hellspy-v1",
+    "searchLimit": 64,
+    "downloads": false,
+    "siblingSubtitles": false
+  }
+}

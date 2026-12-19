@@ -22,21 +22,5 @@
     "category": "metadata",
     "publisher": "official",
     "author": "StreamerAI"
-  },
-  {
-    "id": "webshare",
-    "name": "Webshare",
-    "description": "Search and play videos available through your Webshare account.",
-    "category": "media",
-    "publisher": "community",
-    "author": "StreamerAI community"
-  },
-  {
-    "id": "hellspy",
-    "name": "Hellspy",
-    "description": "Connect your Hellspy account to find playable videos for movies and episodes.",
-    "category": "media",
-    "publisher": "community",
-    "author": "StreamerAI community"
   }
 ]

@@ -33,8 +33,6 @@ export function readPackage(bytes) {
   const { manifest } = parsePackage(
     JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)),
   );
-  if (manifest.category === "media")
-    throw new Error("External media requires a future streaming channel.");
   return manifest;
 }
 
@@ -48,6 +46,13 @@ export function packageAsset(path, publisher, staticBase) {
     throw new Error(`Invalid package file: ${path}`);
   const bytes = readFileSync(path);
   const manifest = readPackage(bytes);
+  if (
+    manifest.category === "media" &&
+    (publisher !== "community" || staticBase !== undefined)
+  )
+    throw new Error(
+      "Media services require the main catalog and community publisher.",
+    );
   const { id, version } = manifest;
   if (reserved.includes(id)) throw new Error(`Duplicate or reserved ID: ${id}`);
   const tag = `${id}-v${version}`;

@@ -35,21 +35,36 @@ function card({
   version,
   permissions,
 }) {
-  const icon = !version ? id : category === "subtitle" ? "subtitle" : "generic";
+  const icon =
+    !version || ["webshare", "hellspy"].includes(id)
+      ? id
+      : category === "subtitle"
+        ? "subtitle"
+        : "generic";
   const badge = publisher === "official" ? "Official" : "Community";
-  const access = permissions?.origins.length
-    ? "Requests access to " + permissions.origins[0]
-    : "Works offline without network access.";
+  const byline =
+    publisher === "community" && author === "StreamerAI community"
+      ? "<span>StreamerAI community</span>"
+      : `<span>${badge}</span> · ${escape(author)}`;
+  const access = !version
+    ? ""
+    : category === "media"
+      ? "Uses " +
+        permissions.origins[0] +
+        ". Review access and connect your account in StreamerAI."
+      : permissions?.origins.length
+        ? "Requests access to " + permissions.origins[0] + "."
+        : "Works offline without network access.";
   const url = version
     ? `https://github.com/${REPO}/blob/main/plugins/${publisher}/${id}.streamer.json`
     : "https://github.com/sgtkingo/StreamerAI";
   return `<article data-id="${id}" data-category="${category}" data-publisher="${publisher}"
-    data-version="${version ?? ""}" data-access="${version ? escape(access) : ""}">
+    data-version="${version ?? ""}" data-access="${escape(access)}">
     <div class="top">
       <img width="48" height="48" alt="" src="./assets/${icon}.svg" />
       <div>
         <h2>${escape(name)}</h2>
-        <div class="byline"><span>${badge}</span> · ${escape(author)}</div>
+        <div class="byline">${byline}</div>
       </div>
     </div>
     <p>${escape(description)}</p>

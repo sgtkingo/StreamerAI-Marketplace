@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash, generateKeyPairSync } from "node:crypto";
 import {
+  existsSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -12,6 +13,7 @@ import { tmpdir } from "node:os";
 import test from "node:test";
 import { sample } from "../fixtures/sample.js";
 import { verifyCatalog } from "../vendor/sdk.mjs";
+import { ROOT } from "../scripts/catalog.js";
 import { exportCommunity } from "../scripts/export-community.js";
 
 function options(t) {
@@ -53,6 +55,18 @@ test("community exports work under a path, include only public files and verify 
     createHash("sha256").update(bytes).digest("hex"),
     artifact.sha256,
   );
+});
+
+test("custom catalogs cannot distribute host media services", (t) => {
+  const config = options(t);
+  for (const id of ["webshare", "hellspy"]) {
+    const path = join(ROOT, "plugins", "community", id + ".streamer.json");
+    assert.throws(
+      () => exportCommunity({ ...config, paths: [...config.paths, path] }),
+      /main catalog/,
+    );
+    assert.equal(existsSync(config.output), false);
+  }
 });
 
 test("exports reject malformed and private URLs, duplicate packages and withdrawn versions", (t) => {
