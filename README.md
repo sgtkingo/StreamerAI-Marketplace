@@ -1,6 +1,16 @@
 # StreamerAI Marketplace
 
-Browse official and community services on one page. The household owner reviews the requested version and permissions in [StreamerAI](https://github.com/sgtkingo/StreamerAI) before installation. The public website runs on **Cloudflare Workers Static Assets**. Packages are versioned files in **GitHub Releases**. Neither an account database nor an API server is required for the catalog.
+**[Open the public Marketplace](https://marketplace.streamer-ai.workers.dev/)**
+
+Browse official and community services together. Each listing shows who publishes it. Choose **Install** or **Configure** to continue in [StreamerAI](https://github.com/sgtkingo/StreamerAI). The household owner reviews the version and permissions before approving an installation.
+
+## Where the Marketplace runs
+
+| What you need | Where to find it |
+| --- | --- |
+| Public website | [marketplace.streamer-ai.workers.dev](https://marketplace.streamer-ai.workers.dev/) runs on Cloudflare Workers Static Assets. In the Cloudflare dashboard, open **Workers & Pages → marketplace**. |
+| Signed catalog for StreamerAI | The Cloudflare Worker reads the [published branch](https://github.com/sgtkingo/StreamerAI-Marketplace/tree/published), checks the signature and expiry, and serves [catalog.json](https://marketplace.streamer-ai.workers.dev/v1/catalog.json). |
+| Downloadable packages | [GitHub Releases](https://github.com/sgtkingo/StreamerAI-Marketplace/releases) hosts the versioned files that StreamerAI downloads during installation. |
 
 ## Open a service in StreamerAI
 
@@ -90,6 +100,10 @@ The subtitle search expects the movie title **StreamerAI Caption Check**, year *
 
 ## Maintain the catalog
 
-See the [delivery plan](docs/PLAN.md) and [publication guide](docs/OPERATIONS.md). The deployment workflow is disabled until explicitly enabled by the repository owner.
+The [Publish marketplace workflow](.github/workflows/publish.yml) publishes packages to GitHub Releases and updates the signed catalog after verifying the downloads. It deploys the website to Cloudflare only when a dedicated Cloudflare API token is configured.
+
+**A successful catalog update can leave the website unchanged.** If the live catalog lists a new service but the website still shows the old card, check the Cloudflare deployment step. Follow the [publication guide](docs/OPERATIONS.md) to deploy the reviewed site manually with Wrangler when needed.
+
+See the [delivery plan](docs/PLAN.md) for project milestones.
 
 The eclipse artwork, application icon and most bundled service marks come from the [StreamerAI repository](https://github.com/sgtkingo/StreamerAI). The SFTP icon is original to this catalog. The project uses the [Apache License 2.0](LICENSE).
