@@ -23,7 +23,7 @@ test("the public feed verifies the fixed GitHub source without forwarding user i
       "https://raw.githubusercontent.com/sgtkingo/StreamerAI-Marketplace/refs/heads/published/catalog.json",
     );
     assert.equal(options.headers, undefined);
-    assert.equal(options.redirect, "error");
+    assert.equal(options.redirect, "manual");
     return Response.json(feed);
   });
   assert.equal(response.status, 200);
@@ -44,6 +44,7 @@ test("the Worker fails closed on tampering, expiry and outages", async () => {
       Response.json(
         signedCatalog(payload(collect(), Date.now() - 15 * 86400000), pem, pin),
       ),
+    async () => Response.redirect("https://elsewhere.example/", 302),
     async () => new Response(null, { status: 404 }),
     async () => {
       throw new Error("offline");

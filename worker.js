@@ -16,7 +16,7 @@ export async function serve(request, env, download = fetch) {
   };
   // Never forward the browser's headers, address parameters or credentials.
   const response = await download(feed, {
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(4000),
     cf: {
       cacheEverything: true,
@@ -24,7 +24,7 @@ export async function serve(request, env, download = fetch) {
     },
   }).catch(() => null);
   try {
-    if (!response?.ok) throw new Error("Missing feed");
+    if (response?.status !== 200) throw new Error("Missing feed");
     const text = await response.text();
     verifyCatalog(JSON.parse(text), env.MARKETPLACE_PUBLIC_KEY);
     return new Response(request.method === "HEAD" ? null : text, { headers });
