@@ -1,0 +1,38 @@
+{
+  "manifest": {
+    "schemaVersion": 1,
+    "id": "caption-check",
+    "name": "Caption Check",
+    "version": "1.0.0",
+    "author": "StreamerAI",
+    "description": "Check English and Czech subtitle timing with the StreamerAI Caption Check test clip. Both tracks work offline.",
+    "category": "subtitle",
+    "sdkVersion": 1,
+    "permissions": { "origins": [] }
+  },
+  "adapter": {
+    "type": "subtitle-pack",
+    "tracks": [
+      {
+        "title": "StreamerAI Caption Check",
+        "year": 2026,
+        "season": null,
+        "episode": null,
+        "language": "en",
+        "releaseName": "StreamerAI.Caption.Check.2026.en.srt",
+        "format": "srt",
+        "content": "1\n00:00:00,000 --> 00:00:02,000\nRed\n\n2\n00:00:02,000 --> 00:00:04,000\nGreen\n\n3\n00:00:04,000 --> 00:00:06,000\nBlue\n"
+      },
+      {
+        "title": "StreamerAI Caption Check",
+        "year": 2026,
+        "season": null,
+        "episode": null,
+        "language": "cs",
+        "releaseName": "StreamerAI.Caption.Check.2026.cs.srt",
+        "format": "srt",
+        "content": "1\n00:00:00,000 --> 00:00:02,000\nČervená\n\n2\n00:00:02,000 --> 00:00:04,000\nZelená\n\n3\n00:00:04,000 --> 00:00:06,000\nModrá\n"
+      }
+    ]
+  }
+}

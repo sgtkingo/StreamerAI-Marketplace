@@ -1,0 +1,42 @@
+[
+  {
+    "id": "local-files",
+    "name": "Local folders and data",
+    "description": "Choose folders on your home server and play local files across your household.",
+    "category": "media",
+    "publisher": "official",
+    "author": "StreamerAI"
+  },
+  {
+    "id": "cloudflare-sync",
+    "name": "Cloud Sync",
+    "description": "Keep your household in sync across devices when you connect a cloud account.",
+    "category": "sync",
+    "publisher": "official",
+    "author": "StreamerAI"
+  },
+  {
+    "id": "tmdb",
+    "name": "TMDB",
+    "description": "Find movie and series details, artwork and ratings from The Movie Database.",
+    "category": "metadata",
+    "publisher": "official",
+    "author": "StreamerAI"
+  },
+  {
+    "id": "webshare",
+    "name": "Webshare",
+    "description": "Search and play videos available through your Webshare account.",
+    "category": "media",
+    "publisher": "community",
+    "author": "StreamerAI community"
+  },
+  {
+    "id": "hellspy",
+    "name": "Hellspy",
+    "description": "Connect your Hellspy account to find playable videos for movies and episodes.",
+    "category": "media",
+    "publisher": "community",
+    "author": "StreamerAI community"
+  }
+]

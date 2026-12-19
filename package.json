@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "engines": { "node": ">=24" },
+  "engines": { "node": ">=24.7" },
   "scripts": {
+    "validate": "node scripts/catalog.js",
     "test": "node --test"
   }
 }
